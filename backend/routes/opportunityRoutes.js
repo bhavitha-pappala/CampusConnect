@@ -1,0 +1,174 @@
+const express = require('express')
+const Opportunity = require('../models/Opportunity')
+const authMiddleware = require('../middleware/authMiddleware')
+const adminMiddleware = require('../middleware/adminMiddleware')
+const router = express.Router()
+
+// Get All Active Opportunities
+router.get('/', async (req, res) => {
+  try {
+    const opportunities = await Opportunity.find({
+      status: 'Active'
+    }).sort({ createdAt: -1 })
+
+    res.status(200).json({
+      success: true,
+      count: opportunities.length,
+      opportunities
+    })
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    })
+  }
+})
+
+// Get Single Opportunity by ID
+router.get('/:id', async (req, res) => {
+  try {
+    const opportunity = await Opportunity.findById(req.params.id)
+
+    if (!opportunity) {
+      return res.status(404).json({
+        success: false,
+        message: 'Opportunity not found'
+      })
+    }
+
+    res.status(200).json({
+      success: true,
+      opportunity
+    })
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    })
+  }
+})
+
+// Add New Opportunity (Admin Only)
+router.post(
+  '/',
+  authMiddleware,
+  adminMiddleware,
+  async (req, res) => {
+    try {
+      const {
+        title,
+        company,
+        description,
+        type,
+        location,
+        mode,
+        stipend,
+        duration,
+        deadline,
+        eligibility,
+        skillsRequired
+      } = req.body
+
+      const opportunity = await Opportunity.create({
+        title,
+        company,
+        description,
+        type,
+        location,
+        mode,
+        stipend,
+        duration,
+        deadline,
+        eligibility,
+        skillsRequired,
+        postedBy: req.user.id
+      })
+
+      res.status(201).json({
+        success: true,
+        message: 'Opportunity created successfully!',
+        opportunity
+      })
+
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: error.message
+      })
+    }
+  }
+)
+
+// Delete Opportunity (Admin Only)
+router.delete(
+  '/:id',
+  authMiddleware,
+  adminMiddleware,
+  async (req, res) => {
+    try {
+      const opportunity = await Opportunity.findByIdAndDelete(
+        req.params.id
+      )
+
+      if (!opportunity) {
+        return res.status(404).json({
+          success: false,
+          message: 'Opportunity not found'
+        })
+      }
+
+      res.status(200).json({
+        success: true,
+        message: 'Opportunity deleted successfully!'
+      })
+
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: error.message
+      })
+    }
+  }
+)
+
+// Update Opportunity (Admin Only)
+router.put(
+  '/:id',
+  authMiddleware,
+  adminMiddleware,
+  async (req, res) => {
+    try {
+      const opportunity = await Opportunity.findByIdAndUpdate(
+        req.params.id,
+        req.body,
+        {
+          new: true,
+          runValidators: true
+        }
+      )
+
+      if (!opportunity) {
+        return res.status(404).json({
+          success: false,
+          message: 'Opportunity not found'
+        })
+      }
+
+      res.status(200).json({
+        success: true,
+        message: 'Opportunity updated successfully!',
+        opportunity
+      })
+
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: error.message
+      })
+    }
+  }
+)
+
+module.exports = router

@@ -1,0 +1,145 @@
+
+.brand-blue {
+  color: #1769d2;
+}
+
+.brand-orange {
+  color: #f59e0b;
+}
+
+.nav-link {
+  font-weight: 500;
+  color: #334155;
+}
+
+.nav-link:hover {
+  color: #1769d2;
+}
+
+.hero-section {
+  background: linear-gradient(120deg, #eff6ff, #ffffff);
+  padding: 100px 0;
+}
+
+.hero-badge {
+  display: inline-block;
+  background: #dbeafe;
+  color: #1769d2;
+  padding: 9px 18px;
+  border-radius: 30px;
+  font-weight: 600;
+  margin-bottom: 22px;
+}
+
+.hero-title {
+  font-size: clamp(2.5rem, 5vw, 4.2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: #172554;
+}
+
+.hero-title span {
+  display: block;
+  color: #1769d2;
+}
+
+.hero-description {
+  font-size: 1.1rem;
+  color: #64748b;
+  line-height: 1.8;
+  margin: 25px 0;
+  max-width: 570px;
+}
+
+.hero-card {
+  background: white;
+  padding: 40px 30px;
+  border-radius: 22px;
+  box-shadow: 0 15px 45px rgba(30, 64, 175, 0.1);
+  text-align: center;
+}
+
+.hero-icon {
+  font-size: 4rem;
+  margin-bottom: 20px;
+}
+
+.hero-card h3 {
+  font-weight: 700;
+  color: #172554;
+}
+
+.hero-card p {
+  color: #64748b;
+  line-height: 1.7;
+  margin: 18px 0;
+}
+
+.hero-card-stats {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 30px;
+  padding-top: 25px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.hero-card-stats h4 {
+  color: #1769d2;
+  font-weight: 700;
+}
+
+.hero-card-stats small {
+  color: #64748b;
+}
+
+.features-section {
+  padding: 85px 0;
+}
+
+.features-section h2 {
+  font-weight: 750;
+  color: #172554;
+}
+
+.feature-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 35px 25px;
+  height: 100%;
+  transition: 0.3s;
+}
+
+.feature-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.07);
+}
+
+.feature-icon {
+  font-size: 2.5rem;
+  margin-bottom: 18px;
+}
+
+.feature-card h4 {
+  font-weight: 700;
+  color: #172554;
+}
+
+.feature-card p {
+  color: #64748b;
+  margin-top: 12px;
+}
+
+.footer {
+  background: #172554;
+  color: white;
+  padding: 40px 0;
+}
+
+.footer p {
+  color: #cbd5e1;
+}
+
+.footer small {
+  color: #94a3b8;
+}
