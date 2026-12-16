@@ -7,7 +7,7 @@ const router = express.Router()
 router.post('/recommend', async (req, res) => {
   try {
     const response = await axios.post(
-      'http://127.0.0.1:8000/recommend',
+      `${process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000'}/recommend`,
       req.body
     )
 
@@ -26,7 +26,7 @@ router.post('/recommend', async (req, res) => {
 router.post('/skill-gap', async (req, res) => {
   try {
     const response = await axios.post(
-      'http://127.0.0.1:8000/skill-gap',
+      `${process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000'}/skill-gap',
       req.body
     )
     res.json(response.data)
@@ -42,7 +42,7 @@ router.post('/skill-gap', async (req, res) => {
 router.post('/check-eligibility', async (req, res) => {
   try {
     const response = await axios.post(
-      'http://127.0.0.1:8000/check-eligibility',
+      '`${process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000'}/check-eligibility',
       req.body
     )
     res.json(response.data)

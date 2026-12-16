@@ -37,7 +37,7 @@ router.post('/analyze', upload.single('resume'), async (req, res) => {
     })
 
     const response = await axios.post(
-      'http://127.0.0.1:8000/analyze-resume',
+      `${process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000'}/analyze-resume',
       formData,
       {
         headers: formData.getHeaders(),
