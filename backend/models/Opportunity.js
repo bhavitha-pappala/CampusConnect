@@ -69,6 +69,25 @@ const opportunitySchema = new mongoose.Schema(
       type: String
     },
 
+    // External opportunity tracking
+    source: {
+      type: String,
+      default: 'CampusConnect'
+    },
+
+    externalId: {
+      type: String
+    },
+
+    sourceUrl: {
+      type: String
+    },
+
+    isExternal: {
+      type: Boolean,
+      default: false
+    },
+
     postedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User'
@@ -82,6 +101,18 @@ const opportunitySchema = new mongoose.Schema(
   },
   {
     timestamps: true
+  }
+)
+
+// Prevent duplicate imports from the same source
+opportunitySchema.index(
+  { source: 1, externalId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      isExternal: true,
+      externalId: { $type: 'string' }
+    }
   }
 )
 

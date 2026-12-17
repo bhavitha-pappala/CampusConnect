@@ -3,6 +3,8 @@ const Opportunity = require('../models/Opportunity')
 const authMiddleware = require('../middleware/authMiddleware')
 const adminMiddleware = require('../middleware/adminMiddleware')
 const router = express.Router()
+const crypto = require('crypto')
+const { syncBrabbleHackathons } = require('../services/opportunitySyncService')
 
 // Get All Active Opportunities
 router.get('/', async (req, res) => {
@@ -170,5 +172,49 @@ router.put(
     }
   }
 )
+
+// Manually synchronize Brabble hackathons
+router.post('/sync/brabble', async (req, res) => {
+  try {
+    const expectedSecret = process.env.SYNC_SECRET
+    const receivedSecret = req.headers['x-sync-secret']
+
+    if (!expectedSecret || !receivedSecret) {
+      return res.status(401).json({
+        success: false,
+        message: 'Unauthorized sync request'
+      })
+    }
+
+    const expectedBuffer = Buffer.from(expectedSecret)
+    const receivedBuffer = Buffer.from(receivedSecret)
+
+    if (
+      expectedBuffer.length !== receivedBuffer.length ||
+      !crypto.timingSafeEqual(expectedBuffer, receivedBuffer)
+    ) {
+      return res.status(401).json({
+        success: false,
+        message: 'Unauthorized sync request'
+      })
+    }
+
+    const result = await syncBrabbleHackathons()
+
+    res.status(200).json({
+      success: true,
+      message: 'Brabble synchronization completed',
+      result
+    })
+
+  } catch (error) {
+    console.error('Brabble sync failed:', error.message)
+
+    res.status(500).json({
+      success: false,
+      message: error.message
+    })
+  }
+})
 
 module.exports = router
