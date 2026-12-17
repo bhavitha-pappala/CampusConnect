@@ -47,6 +47,7 @@ router.post('/:opportunityId', authMiddleware, async (req, res) => {
 // Get Logged-in Student's Applications
 router.get('/my-applications', authMiddleware, async (req, res) => {
   try {
+    console.log('Logged-in student ID:', req.user.id)
     const filter = {
       student: req.user.id
     }
@@ -58,6 +59,8 @@ router.get('/my-applications', authMiddleware, async (req, res) => {
     const applications = await Application.find(filter)
       .populate('opportunity', 'title company type location stipend deadline')
       .sort({ createdAt: -1 })
+      console.log('Applications found:', applications.length)
+console.log('Applications:', applications)
 
     res.status(200).json({
       success: true,
