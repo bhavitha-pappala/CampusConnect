@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
+import API from '../services/api'
 
 function Apply() {
   const { id } = useParams()
@@ -16,6 +17,8 @@ function Apply() {
   })
 
   const [submitted, setSubmitted] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
   function handleChange(e) {
     const { name, value, files } = e.target
@@ -26,17 +29,56 @@ function Apply() {
     })
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
-    setSubmitted(true)
+    setLoading(true)
+    setError('')
+
+    try {
+      const applicationData = {
+        fullName: formData.fullName,
+        email: formData.email,
+        skills: formData.skills
+          .split(',')
+          .map(skill => skill.trim())
+          .filter(Boolean),
+        resume: formData.resume?.name || ''
+      }
+
+      const response = await API.post(
+        `/applications/${id}`,
+        applicationData
+      )
+
+      if (response.data.success) {
+        setSubmitted(true)
+      } else {
+        setError(response.data.message || 'Application submission failed')
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        'Unable to submit application. Please try again.'
+      )
+    } finally {
+      setLoading(false)
+    }
   }
 
   if (submitted) {
     return (
       <div className="container py-5 text-center">
-        <h2 className="text-success">Application Submitted!</h2>
-        <p>Your application has been received successfully.</p>
-        <Link to="/opportunities" className="btn btn-primary">
+        <h2 className="text-success">
+          Application Submitted!
+        </h2>
+
+        <p>Your application has been saved successfully.</p>
+
+        <Link to="/my-applications" className="btn btn-primary me-2">
+          View My Applications
+        </Link>
+
+        <Link to="/opportunities" className="btn btn-outline-primary">
           Explore More Opportunities
         </Link>
       </div>
@@ -58,6 +100,12 @@ function Apply() {
               <p className="text-secondary mb-4">
                 Opportunity ID: {id}
               </p>
+
+              {error && (
+                <div className="alert alert-danger">
+                  {error}
+                </div>
+              )}
 
               <form onSubmit={handleSubmit}>
 
@@ -140,7 +188,10 @@ function Apply() {
                 </div>
 
                 <div className="mb-4">
-                  <label className="form-label">Upload Resume (PDF)</label>
+                  <label className="form-label">
+                    Upload Resume (PDF)
+                  </label>
+
                   <input
                     type="file"
                     name="resume"
@@ -151,8 +202,12 @@ function Apply() {
                   />
                 </div>
 
-                <button type="submit" className="btn btn-primary w-100">
-                  Submit Application
+                <button
+                  type="submit"
+                  className="btn btn-primary w-100"
+                  disabled={loading}
+                >
+                  {loading ? 'Submitting...' : 'Submit Application'}
                 </button>
 
               </form>
