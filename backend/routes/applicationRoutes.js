@@ -1,3 +1,4 @@
+
 const express = require('express')
 const Application = require('../models/Application')
 const Opportunity = require('../models/Opportunity')
@@ -30,12 +31,24 @@ router.post('/:opportunityId', authMiddleware, async (req, res) => {
       skills
     })
 
+    console.log('Application submitted by student:', req.user.id)
+    console.log('Created application ID:', application._id)
+
     res.status(201).json({
       success: true,
       message: 'Application submitted successfully!',
       application
     })
   } catch (error) {
+    console.error('Application Submission Error:', error.message)
+
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: 'You have already applied for this opportunity.'
+      })
+    }
+
     res.status(500).json({
       success: false,
       message: error.message
@@ -48,19 +61,39 @@ router.post('/:opportunityId', authMiddleware, async (req, res) => {
 router.get('/my-applications', authMiddleware, async (req, res) => {
   try {
     console.log('Logged-in student ID:', req.user.id)
-    const filter = {
+
+    const applications = await Application.find({
       student: req.user.id
-    }
-
-    if (req.query.status) {
-      filter.status = req.query.status
-    }
-
-    const applications = await Application.find(filter)
+    })
       .populate('opportunity', 'title company type location stipend deadline')
       .sort({ createdAt: -1 })
-      console.log('Applications found:', applications.length)
-console.log('Applications:', applications)
+
+    console.log('Applications found:', applications.length)
+    console.log('Applications:', applications)
+
+    res.status(200).json({
+      success: true,
+      count: applications.length,
+      applications
+    })
+  } catch (error) {
+    console.error('Fetch Applications Error:', error.message)
+
+    res.status(500).json({
+      success: false,
+      message: error.message
+    })
+  }
+})
+
+
+// Admin - Get All Applications
+router.get('/all', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const applications = await Application.find()
+      .populate('student', 'name email college branch year')
+      .populate('opportunity', 'title company type')
+      .sort({ createdAt: -1 })
 
     res.status(200).json({
       success: true,
@@ -75,32 +108,6 @@ console.log('Applications:', applications)
   }
 })
 
-
-// Admin - Get All Applications
-router.get(
-  '/all',
-  authMiddleware,
-  adminMiddleware,
-  async (req, res) => {
-    try {
-      const applications = await Application.find()
-        .populate('student', 'name email college branch year')
-        .populate('opportunity', 'title company type')
-        .sort({ createdAt: -1 })
-
-      res.status(200).json({
-        success: true,
-        count: applications.length,
-        applications
-      })
-    } catch (error) {
-      res.status(500).json({
-        success: false,
-        message: error.message
-      })
-    }
-  }
-)
 
 // Admin - Update Application Status
 router.patch(
