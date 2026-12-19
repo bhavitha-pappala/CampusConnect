@@ -18,3 +18,17 @@ jobs:
             --request POST \
             --url "https://campusconnect-backend-cjjv.onrender.com/api/opportunities/sync/brabble" \
             --header "x-sync-secret: ${{ secrets.SYNC_SECRET }}"
+
+      - name: Sync Jobicy Internships
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --url "https://campusconnect-backend-cjjv.onrender.com/api/opportunities/sync/jobicy" \
+            --header "x-sync-secret: ${{ secrets.SYNC_SECRET }}"
+
+      - name: Sync Techsnap Workshops
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --url "https://campusconnect-backend-cjjv.onrender.com/api/opportunities/sync/techsnap" \
+            --header "x-sync-secret: ${{ secrets.SYNC_SECRET }}"

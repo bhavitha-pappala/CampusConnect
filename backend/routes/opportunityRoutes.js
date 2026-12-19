@@ -5,7 +5,12 @@ const adminMiddleware = require('../middleware/adminMiddleware')
 const router = express.Router()
 const crypto = require('crypto')
 const { syncBrabbleHackathons } = require('../services/opportunitySyncService')
-
+const {
+  syncJobicyInternships
+} = require('../services/internshipSyncService')
+const {
+  syncTechsnapWorkshops
+} = require('../services/workshopSyncService')
 // Get All Active Opportunities
 router.get('/', async (req, res) => {
   try {
@@ -209,6 +214,93 @@ router.post('/sync/brabble', async (req, res) => {
 
   } catch (error) {
     console.error('Brabble sync failed:', error.message)
+
+    res.status(500).json({
+      success: false,
+      message: error.message
+    })
+  }
+})
+
+// Manually synchronize Jobicy internships
+router.post('/sync/jobicy', async (req, res) => {
+  try {
+    const expectedSecret = process.env.SYNC_SECRET
+    const receivedSecret = req.headers['x-sync-secret']
+  
+    if (!expectedSecret || !receivedSecret) {
+      return res.status(401).json({
+        success: false,
+        message: 'Unauthorized sync request'
+      })
+    }
+
+    const expectedBuffer = Buffer.from(expectedSecret)
+    const receivedBuffer = Buffer.from(receivedSecret)
+
+    if (
+      expectedBuffer.length !== receivedBuffer.length ||
+      !crypto.timingSafeEqual(expectedBuffer, receivedBuffer)
+    ) {
+      return res.status(401).json({
+        success: false,
+        message: 'Unauthorized sync request'
+      })
+    }
+
+    const result = await syncJobicyInternships()
+
+    res.status(200).json({
+      success: true,
+      message: 'Jobicy internship synchronization completed',
+      result
+    })
+
+  } catch (error) {
+    console.error('Jobicy sync failed:', error.message)
+
+    res.status(500).json({
+      success: false,
+      message: error.message
+    })
+  }
+})
+
+// Manually synchronize Techsnap workshops
+router.post('/sync/techsnap', async (req, res) => {
+  try {
+    const expectedSecret = process.env.SYNC_SECRET
+    const receivedSecret = req.headers['x-sync-secret']
+
+    if (!expectedSecret || !receivedSecret) {
+      return res.status(401).json({
+        success: false,
+        message: 'Unauthorized sync request'
+      })
+    }
+
+    const expectedBuffer = Buffer.from(expectedSecret)
+    const receivedBuffer = Buffer.from(receivedSecret)
+
+    if (
+      expectedBuffer.length !== receivedBuffer.length ||
+      !crypto.timingSafeEqual(expectedBuffer, receivedBuffer)
+    ) {
+      return res.status(401).json({
+        success: false,
+        message: 'Unauthorized sync request'
+      })
+    }
+
+    const result = await syncTechsnapWorkshops()
+
+    res.status(200).json({
+      success: true,
+      message: 'Techsnap workshop synchronization completed',
+      result
+    })
+  } catch (error) {
+    console.error('Techsnap workshop sync failed:', error.message)
 
     res.status(500).json({
       success: false,
