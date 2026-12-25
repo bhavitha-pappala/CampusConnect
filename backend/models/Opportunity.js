@@ -25,8 +25,6 @@ const opportunitySchema = new mongoose.Schema(
         'Internship',
         'Hackathon',
         'Workshop',
-        'Competition',
-        'Placement'
       ],
       required: true
     },

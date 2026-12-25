@@ -178,8 +178,6 @@ function AdminOpportunities() {
             <option>Internship</option>
             <option>Hackathon</option>
             <option>Workshop</option>
-            <option>Competition</option>
-            <option>Placement</option>
           </select>
 
           <input

@@ -95,7 +95,7 @@ function Home() {
                 <div className="feature-icon">🏆</div>
                 <h4>Hackathons</h4>
                 <p>
-                  Participate in competitions and showcase your skills.
+                  Explore internships, hackathons and workshops to build your skills and gain practical experience.
                 </p>
               </div>
             </div>

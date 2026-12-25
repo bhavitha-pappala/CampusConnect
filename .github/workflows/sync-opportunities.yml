@@ -2,9 +2,6 @@
 name: CampusConnect Opportunity Sync
 
 on:
-  schedule:
-    - cron: '0 */6 * * *'
-
   workflow_dispatch:
 
 jobs:
@@ -12,23 +9,5 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Sync Brabble Hackathons
-        run: |
-          curl --fail-with-body --silent --show-error \
-            --request POST \
-            --url "https://campusconnect-backend-cjjv.onrender.com/api/opportunities/sync/brabble" \
-            --header "x-sync-secret: ${{ secrets.SYNC_SECRET }}"
-
-      - name: Sync Jobicy Internships
-        run: |
-          curl --fail-with-body --silent --show-error \
-            --request POST \
-            --url "https://campusconnect-backend-cjjv.onrender.com/api/opportunities/sync/jobicy" \
-            --header "x-sync-secret: ${{ secrets.SYNC_SECRET }}"
-
-      - name: Sync Techsnap Workshops
-        run: |
-          curl --fail-with-body --silent --show-error \
-            --request POST \
-            --url "https://campusconnect-backend-cjjv.onrender.com/api/opportunities/sync/techsnap" \
-            --header "x-sync-secret: ${{ secrets.SYNC_SECRET }}"
+      - name: Opportunity sync paused
+        run: echo "Old opportunity sources have been removed. New integrations will be added after testing."

@@ -68,8 +68,6 @@ function Opportunities() {
         <option value="Internship">Internship</option>
         <option value="Hackathon">Hackathon</option>
         <option value="Workshop">Workshop</option>
-        <option value="Competition">Competition</option>
-        <option value="Placement">Placement</option>
       </select>
 
       <div className="row">
